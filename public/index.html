@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Accesos · Área de Imagen</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="wrap" style="padding-bottom:0">
+  <div class="head">
+    <div class="logo"><img alt="Clínica Medilab" src="logo.png"></div>
+    <div class="ttl"><small>Área de Tecnologías de la Información y Comunicación</small><h1 id="h1">Control de accesos · Área de Imagen</h1></div>
+    <div class="meta"><div><b>Coordinador de Área</b><span>Ing. Eduardo Parra Celi</span></div><div><b>Fecha</b><span id="hoy"></span></div><div><b>Periodo</b><span id="per"></span></div></div>
+  </div>
+</header>
+
+<nav class="wrap tabs" style="padding-block:14px 0" role="tablist">
+  <a href="#control" id="tC" role="tab">Control de accesos</a>
+  <a href="#solicitar" id="tS" role="tab">Solicitar acceso</a>
+</nav>
+
+<p id="msg" class="wrap msg" style="padding-block:12px 0" role="status"></p>
+
+<main id="admin" class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="sT">0</b><span>Personas en el listado</span></div>
+    <div class="stat"><b id="sOk" style="color:var(--green)">0</b><span>Con acceso ✓</span></div>
+    <div class="stat"><b id="sNo" style="color:var(--red)">0</b><span>Acceso prohibido X</span></div>
+    <div class="stat"><b id="sP" style="color:var(--blue2)">0</b><span>Solicitudes pendientes</span></div>
+  </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar por nombre, apellido o identificación" aria-label="Buscar">
+    <select id="fil" aria-label="Filtrar"><option value="">Todos</option><option value="✓">Solo ✓</option><option value="X">Solo X</option></select>
+    <button class="btn" id="bR">Actualizar</button>
+    <button class="btn" id="bX">Descargar Excel</button>
+    <button class="btn pri" id="bL">Copiar enlace de solicitud</button>
+  </div>
+  <div class="tbl">
+    <table class="stack"><thead><tr><th class="n">Nro</th><th>Identificación</th><th>Apellidos</th><th>Nombres</th><th>Departamento</th><th>Acceso</th><th>Observaciones</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <form class="add" id="fAdd">
+      <h3>Agregar persona</h3>
+      <input name="cedula" placeholder="Identificación" inputmode="numeric" aria-label="Identificación">
+      <input name="apellidos" placeholder="Apellidos" aria-label="Apellidos">
+      <input name="nombres" placeholder="Nombres" required aria-label="Nombres">
+      <input name="departamento" placeholder="Departamento" list="deps" aria-label="Departamento">
+      <input name="obs" placeholder="Observaciones" aria-label="Observaciones">
+      <button class="btn pri">Agregar ✓</button>
+    </form>
+  </div>
+  <datalist id="deps"></datalist>
+
+  <button class="btn pri fab" id="bP" title="Genera el reporte PDF del listado y lo envía al correo de la Coordinación">Generar reporte</button>
+
+  <section class="sols" style="margin-top:22px">
+    <h2>Solicitudes recibidas por el formulario</h2>
+    <div id="sols"></div>
+  </section>
+</main>
+
+<section id="solicitar" class="wrap hide">
+  <form class="form" id="f" novalidate>
+      <h2>Datos del solicitante</h2>
+      <p>Complete el formulario. La solicitud llega a la Coordinación de TIC para su aprobación.</p>
+      <label for="c1">Número de cédula</label><input id="c1" name="cedula" inputmode="numeric" required maxlength="13" pattern="\d{6,13}">
+      <label for="c2">Apellidos</label><input id="c2" name="apellidos" required maxlength="80" autocomplete="family-name">
+      <label for="c3">Nombres</label><input id="c3" name="nombres" required maxlength="80" autocomplete="given-name">
+      <label for="c4">Departamento</label>
+      <input id="c4" name="departamento" required maxlength="60" list="deps">
+      <datalist id="deps"><option value="IMAGEN"><option value="ADMINISTRATIVOS"><option value="ESPECIALISTAS"><option value="DIRECTIVOS"><option value="CED"><option value="RESIDENTES"><option value="ENFERMERÍA - EMERGENCIA"><option value="TALENTO HUMANO"><option value="TICS"></datalist>
+      <label for="c5">Correo institucional</label><input id="c5" name="correo" type="email" required maxlength="120" autocomplete="email">
+      <label for="c6">Motivo del acceso</label><textarea id="c6" name="motivo" rows="3" maxlength="500"></textarea>
+      <div class="trap" aria-hidden="true"><label>No llenar <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="chk"><input type="checkbox" id="dec" required> Declaro que los datos son correctos y que usaré el acceso solo para funciones de mi cargo.</label>
+      <p id="m" class="msg" role="status"></p>
+      <button class="btn pri" id="enviar" style="width:100%">Enviar solicitud</button>
+      <div id="ok" class="ok hide">
+        <b>Solicitud enviada.</b> La Coordinación de TIC la revisará. Guarde su comprobante.
+        <p id="envio" style="margin:6px 0 0;font-size:14px;color:var(--mut)">Enviando el comprobante a la Coordinación…</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button type="button" class="btn pri" id="comp">Descargar comprobante PDF</button>
+          <button type="button" class="btn" id="otra">Enviar otra solicitud</button>
+        </div>
+      </div>
+    </form>
+</section>
+
+<footer class="wrap" style="padding-top:0">Documento realizado con la finalidad de cumplir con las normativas y estatutos presentes de CEVASCOP S.A.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js" defer></script>
+<script src="comun.js"></script>
+<script>
+{
+  const S = { P: [], Sol: [], armed: null };
+  const msg = (t, err) => { $('#msg').textContent = t; $('#msg').className = 'wrap msg' + (err ? ' err' : ''); };
+
+  async function api(path, opt = {}) {
+    const r = await fetch('/api/admin/' + path, { ...opt, headers: { 'content-type': 'application/json' } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Error del servidor.');
+    return j;
+  }
+  async function cargar() {
+    msg('Cargando…');
+    try { const d = await api('data'); S.P = d.personas || []; S.Sol = d.solicitudes || []; msg(''); render(); }
+    catch (e) { msg(e.message, true); }
+  }
+  $('#bR').addEventListener('click', cargar);
+
+  const ordenado = () => [...S.P].sort((a, b) => (!a.apellidos - !b.apellidos) || (a.apellidos || '').localeCompare(b.apellidos || '', 'es') || (a.nombres || '').localeCompare(b.nombres || '', 'es'));
+
+  function render() {
+    const q = $('#q').value.trim().toLowerCase(), f = $('#fil').value, all = ordenado();
+    $('#sT').textContent = all.length;
+    $('#sOk').textContent = all.filter(p => p.acceso !== 'X').length;
+    $('#sNo').textContent = all.filter(p => p.acceso === 'X').length;
+    $('#sP').textContent = S.Sol.filter(s => s.estado === 'pendiente').length;
+    const list = all.map((p, i) => ({ ...p, n: i + 1 })).filter(p => (!f || (p.acceso || '✓') === f) && (!q || [p.cedula, p.apellidos, p.nombres, p.departamento].join(' ').toLowerCase().includes(q)));
+    $('#rows').innerHTML = list.map(p => `<tr class="${p.acceso === 'X' ? 'no' : ''}" data-id="${esc(p.id)}"><td class="n">${p.n}</td><td>${esc(p.cedula)}</td><td>${esc(p.apellidos)}</td><td>${esc(p.nombres)}</td><td>${esc(p.departamento)}</td><td><button class="acc ${p.acceso === 'X' ? 'x' : ''}" data-a="t" aria-label="Cambiar acceso">${p.acceso === 'X' ? 'X' : '✓'}</button></td><td><input class="ob" data-a="o" value="${esc(p.obs)}" aria-label="Observaciones"></td><td><button class="del ${S.armed === p.id ? 'sure' : ''}" data-a="d">${S.armed === p.id ? '¿Eliminar?' : 'Quitar'}</button></td></tr>`).join('')
+      || `<tr><td colspan="8" style="padding:18px;color:var(--mut)">${S.P.length ? 'Ninguna persona coincide con la búsqueda.' : 'El listado está vacío. Agregue la primera persona abajo.'}</td></tr>`;
+    $('#deps').innerHTML = [...new Set(S.P.map(p => p.departamento).filter(Boolean))].sort().map(d => `<option value="${esc(d)}">`).join('');
+    const sl = [...S.Sol].sort((a, b) => (a.estado !== 'pendiente') - (b.estado !== 'pendiente') || (b.fecha || 0) - (a.fecha || 0));
+    $('#sols').innerHTML = sl.map(s => `<div class="sol ${s.estado !== 'pendiente' ? 'done' : ''}" data-id="${esc(s.id)}"><div><p class="who">${esc(s.apellidos)} ${esc(s.nombres)}</p><p>Cédula ${esc(s.cedula)} · ${esc(s.departamento)} · ${esc(s.correo)}</p>${s.motivo ? `<p>Motivo: ${esc(s.motivo)}</p>` : ''}<p style="color:var(--mut);font-size:13px">Enviada ${esc(new Date(s.fecha || 0).toLocaleString('es-EC'))} · ${esc(s.estado)}</p></div><div class="act">${s.estado === 'pendiente' ? '<button class="btn pri" data-a="aprobada">Aprobar ✓</button><button class="btn" data-a="rechazada">Rechazar</button>' : '<button class="btn" data-a="eliminar">Borrar</button>'}</div></div>`).join('')
+      || '<p style="color:var(--mut)">Aún no llegan solicitudes. Las solicitudes enviadas desde la pestaña Solicitar acceso aparecen aquí.</p>';
+  }
+  $('#q').addEventListener('input', render);
+  $('#fil').addEventListener('change', render);
+
+  async function guardar(p) {
+    try { const j = await api('persona', { method: 'POST', body: JSON.stringify(p) }); const i = S.P.findIndex(x => x.id === j.persona.id); if (i >= 0) S.P[i] = j.persona; else S.P.push(j.persona); render(); return true; }
+    catch (e) { msg(e.message, true); return false; }
+  }
+  $('#rows').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.closest('tr').dataset.id, p = S.P.find(x => x.id === id); if (!p) return;
+    if (b.dataset.a === 't') { b.disabled = true; await guardar({ ...p, acceso: p.acceso === 'X' ? '✓' : 'X' }); }
+    if (b.dataset.a === 'd') {
+      if (S.armed === id) { S.armed = null; try { await api('persona/' + encodeURIComponent(id), { method: 'DELETE' }); S.P = S.P.filter(x => x.id !== id); render(); } catch (err) { msg(err.message, true); } }
+      else { S.armed = id; render(); setTimeout(() => { if (S.armed === id) { S.armed = null; render(); } }, 4000); }
+    }
+  });
+  $('#rows').addEventListener('change', e => {
+    if (e.target.dataset.a !== 'o') return;
+    const p = S.P.find(x => x.id === e.target.closest('tr').dataset.id);
+    if (p && p.obs !== e.target.value.trim()) guardar({ ...p, obs: e.target.value.trim() });
+  });
+  $('#fAdd').addEventListener('submit', async e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+    if (await guardar({ ...d, acceso: '✓' })) { e.target.reset(); msg(''); e.target.cedula.focus(); }
+  });
+  $('#sols').addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const id = b.closest('.sol').dataset.id; b.disabled = true;
+    try { await api('solicitud/' + encodeURIComponent(id), { method: 'POST', body: JSON.stringify({ estado: b.dataset.a }) }); await cargar(); }
+    catch (err) { msg(err.message, true); b.disabled = false; }
+  });
+  $('#bL').addEventListener('click', async () => {
+    const url = location.origin + '/#solicitar';
+    try { await navigator.clipboard.writeText(url); $('#bL').textContent = 'Enlace copiado'; } catch { $('#bL').textContent = url; }
+    setTimeout(() => $('#bL').textContent = 'Copiar enlace de solicitud', 3000);
+  });
+
+  const libs = {};
+  const cargarLib = src => libs[src] || (libs[src] = new Promise((r, j) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = () => j(new Error('No se pudo cargar la librería. Revise la conexión.')); document.head.appendChild(s); }));
+  const NOMBRE = () => `Accesos_Imagen_${PERIODO.replace(' ', '_')}`;
+
+  $('#bX').addEventListener('click', async () => {
+    const b = $('#bX'); b.disabled = true;
+    try {
+      await cargarLib('https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js');
+      const wb = new ExcelJS.Workbook();
+      const ws = wb.addWorksheet('ACCESOS IMAGEN', { pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '6:6' } });
+      ws.columns = [4.5, 14, 22, 22, 22, 14, 10, 50].map(w => ({ width: w }));
+      const BL = 'FF305496', th = { style: 'thin', color: { argb: 'FF000000' } }, bd = { top: th, left: th, bottom: th, right: th }, ctr = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      const caja = (rng, argb) => { ws.mergeCells(rng); const c = ws.getCell(rng.split(':')[0]); c.border = bd; if (argb) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb } }; c.alignment = ctr; return c; };
+      ws.getRow(1).height = 66; caja('A1:D1', 'FFFFFFFF');
+      const t = caja('E1:H1', 'FFFFFFFF'); t.value = 'ÁREA DE TECNOLOGÍAS DE LA INFORMACIÓN Y COMUNICACIÓN\n\nCONTROL DE ACCESOS – ÁREA DE IMAGEN (COLABORADORES)'; t.font = { name: 'Arial', size: 8, bold: true };
+      ws.addImage(wb.addImage({ base64: await logoDataUrl(), extension: 'png' }), { tl: { col: 1.15, row: 0.18 }, ext: { width: 220, height: 60 } });
+      [['Coordinador de Área:', COORDINADOR], ['Fecha de Informe', HOY], ['Periodo', PERIODO]].forEach(([k, v], i) => {
+        const r = i + 2; const a = caja(`A${r}:D${r}`, BL); a.value = k; a.font = { name: 'Arial', size: 8, bold: true, color: { argb: 'FFFFFFFF' } };
+        const c = caja(`E${r}:H${r}`, 'FFFFFFFF'); c.value = v; c.font = { name: 'Arial', size: 10 };
+      });
+      const s5 = caja('A5:H5', 'FFFFFFFF'); s5.value = 'ACCESOS ÁREA DE IMAGEN – CLÍNICA MEDILAB'; s5.font = { name: 'Arial', size: 10, bold: true };
+      const H = ws.getRow(6); H.values = ['Nro', 'IDENTIFICACIÓN', 'APELLIDOS', 'NOMBRES', 'DEPARTAMENTO', 'ÁREA DE ACCESO', 'ACCESO\n(✓ / X)', 'OBSERVACIONES']; H.height = 27;
+      H.eachCell(c => { c.font = { name: 'Arial', size: 8, bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: BL } }; c.alignment = ctr; c.border = bd; });
+      const hb = { style: 'hair', color: { argb: 'FFBFBFBF' } };
+      ordenado().forEach((p, i) => {
+        const no = p.acceso === 'X';
+        const r = ws.addRow([i + 1, p.cedula, p.apellidos, p.nombres, p.departamento, 'IMAGEN', no ? 'X' : '✓', p.obs || '']);
+        r.eachCell({ includeEmpty: true }, (c, j) => {
+          c.font = { name: 'Calibri', size: j === 7 ? 12 : 10, bold: j === 7, color: { argb: no || j === 7 ? 'FFFFFFFF' : 'FF000000' } };
+          c.border = { top: hb, left: hb, bottom: hb, right: hb };
+          c.alignment = { vertical: 'middle', horizontal: [3, 4, 5, 8].includes(j) ? 'left' : 'center', wrapText: j === 8 };
+          if (no) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF0000' } };
+          else if (j === 7) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF00B050' } };
+        });
+      });
+      const f = ws.rowCount + 1;
+      const n = caja(`A${f}:H${f + 1}`, 'FFFFFFFF'); n.value = 'Documento realizado con la finalidad de cumplir con las normativas y estatutos presentes de CEVASCOP S.A.'; n.font = { name: 'Arial', size: 8 };
+      [['FF00B050', '✓  Acceso permitido al área de Imagen'], ['FFFF0000', 'X  Acceso prohibido / retirado – solicitar bloqueo de tarjeta']].forEach(([c, txt], k) => {
+        const r = f + 3 + k * 2; caja(`B${r}:C${r}`, c); const d = caja(`D${r}:H${r}`, 'FFFFFFFF'); d.value = txt; d.font = { name: 'Arial', size: 9 };
+      });
+      ws.views = [{ state: 'frozen', ySplit: 6 }];
+      descargar(NOMBRE() + '.xlsx', new Blob([await wb.xlsx.writeBuffer()]));
+    } catch (err) { msg(err.message, true); }
+    b.disabled = false;
+  });
+
+  $('#bP').addEventListener('click', async () => {
+    const b = $('#bP'); b.disabled = true;
+    try {
+      await cargarLib('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+      await cargarLib('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+      const { doc, W, M, y } = await pdfConEncabezado('CONTROL DE ACCESOS – ÁREA DE IMAGEN (COLABORADORES)');
+      doc.rect(M, y, W - 2 * M, 6); doc.setFontSize(9.5); doc.text('ACCESOS ÁREA DE IMAGEN – CLÍNICA MEDILAB', W / 2, y + 4.2, { align: 'center' });
+      const L = ordenado();
+      doc.autoTable({
+        startY: y + 6, margin: { left: M, right: M },
+        head: [['Nro', 'IDENTIFICACIÓN', 'APELLIDOS', 'NOMBRES', 'DEPARTAMENTO', 'ÁREA', 'ACCESO', 'OBSERVACIONES']],
+        body: L.map((p, i) => [i + 1, p.cedula, p.apellidos, p.nombres, p.departamento, 'IMAGEN', p.acceso === 'X' ? 'X' : '', p.obs || '']),
+        styles: { fontSize: 8, cellPadding: 1.6, lineColor: [200, 200, 200], lineWidth: .1 },
+        headStyles: { fillColor: [48, 84, 150], halign: 'center', fontSize: 7.5 },
+        columnStyles: { 0: { halign: 'center', cellWidth: 10 }, 1: { halign: 'center', cellWidth: 28 }, 5: { halign: 'center', cellWidth: 18 }, 6: { halign: 'center', cellWidth: 16, fontStyle: 'bold', fontSize: 11 } },
+        didParseCell: d => { if (d.section !== 'body') return; if (L[d.row.index].acceso === 'X') { d.cell.styles.fillColor = [255, 0, 0]; d.cell.styles.textColor = 255; } else if (d.column.index === 6) d.cell.styles.fillColor = [0, 176, 80]; },
+        didDrawCell: d => {
+          if (d.section === 'body' && d.column.index === 6 && L[d.row.index].acceso !== 'X') {
+            const cx = d.cell.x + d.cell.width / 2, cy = d.cell.y + d.cell.height / 2;
+            doc.setDrawColor(255); doc.setLineWidth(.6); doc.line(cx - 2, cy, cx - .6, cy + 1.5); doc.line(cx - .6, cy + 1.5, cx + 2.3, cy - 1.6); doc.setDrawColor(0); doc.setLineWidth(.2);
+          }
+        }
+      });
+      const fy = doc.lastAutoTable.finalY + 6;
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+      doc.text('Documento realizado con la finalidad de cumplir con las normativas y estatutos presentes de CEVASCOP S.A.', W / 2, fy, { align: 'center' });
+      doc.setFillColor(0, 176, 80); doc.rect(M + 20, fy + 5, 25, 5, 'F'); doc.text('Acceso permitido al área de Imagen', M + 50, fy + 8.6);
+      doc.setFillColor(255, 0, 0); doc.rect(M + 140, fy + 5, 25, 5, 'F'); doc.text('X  Acceso prohibido / retirado', M + 170, fy + 8.6);
+      const pdf = doc.output('blob');
+      descargar(NOMBRE() + '.pdf', pdf);
+      try {
+        await enviarPDFporCorreo({ tipo: 'listado', archivo: NOMBRE() + '.pdf', total: L.length, ok: L.filter(p => p.acceso !== 'X').length, no: L.filter(p => p.acceso === 'X').length }, pdf);
+        msg('PDF descargado y enviado al correo de la Coordinación.');
+      } catch (err) { msg('PDF descargado, pero el correo no se pudo enviar: ' + err.message, true); }
+    } catch (err) { msg(err.message, true); }
+    b.disabled = false;
+  });
+
+  // Pestañas
+  function ruta() {
+    const sol = location.hash === '#solicitar';
+    $('#admin').classList.toggle('hide', sol); $('#solicitar').classList.toggle('hide', !sol);
+    $('#tC').setAttribute('aria-selected', !sol); $('#tS').setAttribute('aria-selected', sol);
+    $('#h1').textContent = sol ? 'Solicitud de acceso · Área de Imagen' : 'Control de accesos · Área de Imagen';
+    if (!sol) cargar();
+  }
+  addEventListener('hashchange', ruta);
+  ruta();
+}
+{
+  const f = $('#f'), m = $('#m'), btn = $('#enviar');
+  let ultima = null, pdfUltima = null;
+  const aviso = (t, err) => { m.textContent = t; m.className = 'msg' + (err ? ' err' : ''); };
+
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    if (!/^\d{6,13}$/.test(d.cedula.trim())) return aviso('La cédula debe tener solo números (6 a 13 dígitos).', true);
+    if (!d.apellidos.trim() || !d.nombres.trim() || !d.departamento.trim()) return aviso('Complete apellidos, nombres y departamento.', true);
+    if (!f.correo.checkValidity() || !d.correo.trim()) return aviso('Revise el correo.', true);
+    if (!$('#dec').checked) return aviso('Marque la declaración para continuar.', true);
+    btn.disabled = true; aviso('Enviando…');
+    try {
+      const r = await fetch('/api/solicitudes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No se pudo enviar.');
+      ultima = { ...d, cedula: d.cedula.trim(), correo: d.correo.trim(), id: j.id, fecha: j.fecha };
+      aviso(''); btn.classList.add('hide'); $('#ok').classList.remove('hide');
+      // Genera el PDF de inmediato y lo envía al correo de la Coordinación
+      try {
+        pdfUltima = await crearComprobante(ultima);
+        await enviarPDFporCorreo({ tipo: 'solicitud', id: ultima.id }, pdfUltima);
+        $('#envio').textContent = 'El comprobante fue enviado a la Coordinación de TIC.';
+      } catch (err) { $('#envio').textContent = 'La solicitud quedó registrada, pero el correo no se pudo enviar (' + err.message + ').'; }
+      for (const el of f.elements) if (el.name) el.readOnly = true;
+    } catch (err) { aviso(err.message + ' Intente de nuevo.', true); }
+    btn.disabled = false;
+  });
+
+  $('#comp').addEventListener('click', async e => {
+    e.target.disabled = true;
+    try { pdfUltima = pdfUltima || await crearComprobante(ultima); descargar(`Solicitud_Acceso_Imagen_${ultima.cedula}.pdf`, pdfUltima); }
+    catch { aviso('No se pudo generar el PDF. Revise su conexión.', true); }
+    e.target.disabled = false;
+  });
+  $('#otra').addEventListener('click', () => {
+    f.reset(); for (const el of f.elements) el.readOnly = false;
+    $('#ok').classList.add('hide'); btn.classList.remove('hide'); ultima = null; pdfUltima = null; $('#envio').textContent = ''; f.cedula.focus();
+  });
+}
+</script>
+</body>
+</html>
